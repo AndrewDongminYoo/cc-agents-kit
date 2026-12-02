@@ -26,6 +26,8 @@ lint:
       commands:
         - name: upgrade
           enabled: true
+          # New upstream releases can make unchanged workflow pins outdated.
+          cache_results: false
     - name: trufflehog
       commands:
         - name: lint
