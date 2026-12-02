@@ -456,12 +456,15 @@ lint:
       commands:
         - name: upgrade
           enabled: true
+          cache_results: false
   enabled:
     - pinact@<version>
 ```
 
 Trunk merges the override onto the plugin's definition by linter name, and each command by its `name`, so only the fields you write change.
 The trunk-io/plugins `pinact` definition ships `upgrade` with `enabled: false`; with the override above, `trunk print-config` shows that command with the plugin's `run`, `output` and `success_codes` unchanged and `enabled: true` added (checked 2026-10-30).
+The `cache_results: false` override prevents Trunk from reusing an upgrade result when upstream releases change but the workflow file does not.
+It applies only to `upgrade`; `lint` keeps its existing cache policy.
 
 Avoid attaching settings to an entry of `lint.enabled`:
 
