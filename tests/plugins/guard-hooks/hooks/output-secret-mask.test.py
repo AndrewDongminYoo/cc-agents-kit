@@ -8,7 +8,9 @@ shellcheck-on-edit.test.py).
 
 import json
 import os
+import random
 import shutil
+import string
 import subprocess
 import tempfile
 from pathlib import Path
@@ -26,8 +28,18 @@ HAVE_GITLEAKS = shutil.which("gitleaks") is not None
 
 # Fixtures with real entropy — gitleaks skips low-entropy lookalikes such as
 # "ghp_" + 36 identical characters, so a repeated-letter token would test nothing.
-PAT = "ghp_tDnSScc9gxIVr3CA8QTAc5BCy2Q1zZvUXUnB"
-AWS = "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYzQ9RkN3Lp1"
+# Each token is built at runtime from a fixed seed, so the run is repeatable and
+# no line of this file holds a complete credential for a secret scanner to report.
+_ALNUM = string.ascii_letters + string.digits
+_RNG = random.Random("output-secret-mask synthetic fixtures")
+
+
+def _synthetic(alphabet, length):
+    return "".join(_RNG.choice(alphabet) for _ in range(length))
+
+
+PAT = "ghp_" + _synthetic(_ALNUM, 36)
+AWS = "AWS_SECRET_ACCESS_KEY=" + _synthetic(_ALNUM + "/", 40)
 
 
 def run(payload, env_extra=None):

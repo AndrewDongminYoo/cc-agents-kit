@@ -55,11 +55,6 @@ lint:
     - trivy@0.76.2
     - trufflehog@3.100.1
     - yamllint@1.38.0
-  ignore:
-    # Both credential-shaped constants are confirmed never-issued fixtures.
-    # This exact test file is excluded only from TruffleHog; all other checks remain.
-    - linters: [trufflehog]
-      paths: [tests/plugins/guard-hooks/hooks/output-secret-mask.test.py]
 actions:
   disabled:
     - trunk-announce
