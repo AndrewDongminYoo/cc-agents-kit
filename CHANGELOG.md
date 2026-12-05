@@ -5,6 +5,11 @@ Entries are grouped by release; the topmost section collects work that has not y
 
 ## [Unreleased]
 
+## [0.14.2] — 2026-12-05
+
+The regression suites now live in `tests/plugins/`, so an installed plugin no longer carries test fixtures, and `setup-trunk` no longer passes the GitHub token to pinact itself (#126, #127, #128).
+`guard-hooks` goes to 0.6.4, `context-handoff` to 0.3.5, `repo-gate` to 0.2.22 and `reply-language` to 0.3.2; `context-meter` (0.1.1) and `quick-look` (0.1.1) are unchanged.
+
 ### Changed
 
 - `repo-gate` 0.2.18: `setup-trunk` matches trunk 1.29.0. It no longer says that `trunk init -n` enables no linters: `-n` answers no to the git-hook and sample-check prompts, and init still enables the linters it detects, so the skill says to read `lint.enabled` after init. The plugin cache path names the URL directory that holds the SHA entry. The evidence table adds GDScript, and the skill shows the pinned `quality-configs` plugin source that defines `gdformat` and `gdlint`, which trunk-io/plugins does not have.
