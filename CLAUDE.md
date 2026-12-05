@@ -25,9 +25,9 @@ PYTHON
 test -s "$RUNNER_TEMP/shell-files.z"
 xargs -0 shellcheck <"$RUNNER_TEMP/shell-files.z"
 xargs -0 -n1 /bin/bash -n <"$RUNNER_TEMP/shell-files.z"
-(cd plugins/guard-hooks/hooks && for t in *.test.py; do python3 "$t" || exit 1; done)
-for t in plugins/*/bin/*.test.py; do python3 "$t" || exit 1; done
-python3 plugins/guard-hooks/hooks/<name>.test.py     # a single suite
+for t in tests/plugins/*/hooks/*.test.py; do (cd "$(dirname "$t")" && python3 "$(basename "$t")") || exit 1; done
+for t in tests/plugins/*/bin/*.test.py; do python3 "$t" || exit 1; done
+python3 tests/plugins/guard-hooks/hooks/<name>.test.py   # a single suite
 /bin/bash -n plugins/guard-hooks/hooks/<name>.sh     # macOS system bash 3.2, not your shell's bash
 claude plugin validate plugins/<mod>                 # a function-hook mod: manifest, module, state contract
 claude plugin test plugins/<mod>                     # runs the mod's *.test.ts against the engine
@@ -47,7 +47,7 @@ The TruffleHog command uses `--no-verification --no-update` and a local filesyst
 The reader limits each source read to 1 MiB plus a sentinel byte and retains eight cached source files.
 It preserves Unicode columns, reported lines and file-level decoded findings; these limits do not bound total JSONL, result count, offsets, or process memory.
 TruffleHog also uses `--fail-on-scan-errors`.
-The exact `plugins/guard-hooks/hooks/output-secret-mask.test.py` fixture is excluded only from TruffleHog because both constants were confirmed never issued.
+The exact `tests/plugins/guard-hooks/hooks/output-secret-mask.test.py` fixture is excluded only from TruffleHog because both constants were confirmed never issued.
 This is a file exclusion, not a value whitelist, so other secrets in that file would also be skipped.
 All other linters and all other TruffleHog targets remain enabled.
 Run literal and encoded detection controls outside that path, and stop each one-off daemon with `trunk daemon shutdown --monitor=false` in the same checkout.
@@ -62,14 +62,15 @@ plugins/<plugin>/
   README.md                       # what the plugin does and runs; an installer receives only this folder
   hooks/hooks.json                # auto-discovered; commands reference ${CLAUDE_PLUGIN_ROOT}
   hooks/*.sh
-  hooks/*.test.py                 # beside its hook, never in a tests/ directory
-  hooks/_optout.py                # shared suite helper; leading _ keeps it out of the *.test.py glob
   hooks/register.tsx              # a function-hook mod's module, named under "modules" in hooks.json
   hooks/<mod>.test.ts             # its claude plugin test suite, beside the module
   types/index.d.ts                # a mod's $.state contract, named by "types" in plugin.json
   skills/<skill>/SKILL.md         # frontmatter name must equal the directory name
   bin/<tool>                      # on PATH while the plugin is enabled; executable, with a shebang
-  bin/<tool>.test.py              # beside its tool, resolved the same way as a hook suite
+tests/plugins/<plugin>/           # mirrors plugins/<plugin>/; never shipped
+  hooks/<hook>.test.py            # one regression suite per hook
+  hooks/_optout.py                # shared suite helper (guard-hooks only); leading _ keeps it out of the *.test.py glob
+  bin/<tool>.test.py              # one regression suite per bin/ tool
 ```
 
 This mirrors Anthropic's own multi-plugin marketplace (`claude-code-plugins`), which is the layout to check against — **not** `rn-agents-kit`, whose single plugin uses `"source": "./"` and says nothing about nesting.
@@ -77,7 +78,7 @@ This mirrors Anthropic's own multi-plugin marketplace (`claude-code-plugins`), w
 Two placements are load-bearing:
 
 - A `source` in `marketplace.json` that names a missing directory breaks installation for every user of the marketplace. Add the entry and the directory in the same commit.
-- Each suite resolves its hook with `Path(__file__).resolve().with_name(...)`, and imports `_optout` as a plain sibling module. Moving either into its own directory silently breaks that, so they stay next to the scripts.
+- Python suites live under `tests/`, never inside `plugins/<plugin>/`. An installer and the Anthropic plugin directory receive the whole plugin folder, and the directory reads a shipped test fixture as plugin code (a synthetic secret, a copied environment next to a URL, a download-and-run test input). Each suite resolves its script with `Path(__file__).resolve().parents[4].joinpath("plugins", <plugin>, <hooks|bin>, <name>)`, and the `tests/plugins/` tree mirrors `plugins/` so that path and the `_optout` imports (a sibling import in guard-hooks, `parents[2] / "guard-hooks" / "hooks"` elsewhere) keep working. A function-hook mod's `*.test.ts` stays beside its module, because `claude plugin test` reads it from the plugin folder.
 
 ## Hook contract
 
@@ -85,7 +86,7 @@ Enforced by the suites; break one and the corresponding case fails.
 
 - **Fail open.** Empty, malformed, or key-less input exits `0` with no output. `jq` is parsed with `|| true`, so a machine without `jq` makes every guard stop guarding _silently_ — that is deliberate, and it is why `jq` is documented as a hard prerequisite rather than checked at runtime.
 - **`PreToolUse` guards exit `2` to block. `PostToolUse` hooks never block** — they emit `hookSpecificOutput.additionalContext` (a warning) or `hookSpecificOutput.updatedToolOutput` (`output-secret-mask` rewriting a Bash result) and exit `0`.
-- **The `CC_GUARD_DISABLE_*` opt-out is checked _after_ `HOOK_INPUT=$(cat ...)`, never before.** A `Write` payload carries the whole file content, so exiting before draining stdin leaves the harness writing to a closed pipe and surfaces a hook error at exactly the moment the user asked for the hook to be off. Pinned by a 200KB-payload case in `hooks/_optout.py`, shared by every suite, that runs the hook behind a real pipe and reads the writer's `PIPESTATUS` — Python's `subprocess` swallows `BrokenPipeError`, so an `input=`-style test cannot see this bug.
+- **The `CC_GUARD_DISABLE_*` opt-out is checked _after_ `HOOK_INPUT=$(cat ...)`, never before.** A `Write` payload carries the whole file content, so exiting before draining stdin leaves the harness writing to a closed pipe and surfaces a hook error at exactly the moment the user asked for the hook to be off. Pinned by a 200KB-payload case in `tests/plugins/guard-hooks/hooks/_optout.py`, shared by every suite, that runs the hook behind a real pipe and reads the writer's `PIPESTATUS` — Python's `subprocess` swallows `BrokenPipeError`, so an `input=`-style test cannot see this bug.
 - Scripts must parse under macOS's system `/bin/bash` 3.2, not just a newer bash on `PATH`.
 
 ## Verifying a change

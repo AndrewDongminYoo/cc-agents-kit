@@ -15,7 +15,12 @@ from pathlib import Path
 
 import _optout
 
-HOOK = str(Path(__file__).resolve().with_name("output-secret-mask.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "hooks", "output-secret-mask.sh")
+)
 DISABLE = "CC_GUARD_DISABLE_OUTPUT_SECRET_MASK"
 HAVE_GITLEAKS = shutil.which("gitleaks") is not None
 

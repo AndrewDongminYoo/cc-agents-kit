@@ -317,10 +317,10 @@ jobs:
 
       - name: Hook regression suites
         run: |
-          for t in plugins/*/hooks/*.test.py; do
+          for t in tests/plugins/*/hooks/*.test.py; do
             (cd "$(dirname "$t")" && python3 "$(basename "$t")") || exit 1
           done
 
       - name: bin regression suites
         run: |
-          for t in plugins/*/bin/*.test.py; do python3 "$t" || exit 1; done
+          for t in tests/plugins/*/bin/*.test.py; do python3 "$t" || exit 1; done

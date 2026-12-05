@@ -159,10 +159,10 @@ Tool values are readable text, and inputs are formatted JSON text.
 
 ## Verification
 
-Run the sibling regression suite after changes:
+After changing the helper, run its regression suite from a checkout of the source repository (an installed plugin does not include it):
 
 ```bash
-python3 -B plugins/context-handoff/bin/session-to-md.test.py
+python3 -B tests/plugins/context-handoff/bin/session-to-md.test.py
 ```
 
 The suite uses synthetic transcripts to check content preservation, format behavior, filtering, and file creation.

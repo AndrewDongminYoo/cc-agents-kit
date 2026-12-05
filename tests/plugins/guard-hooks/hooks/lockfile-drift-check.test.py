@@ -9,7 +9,12 @@ from pathlib import Path
 
 import _optout
 
-HOOK = str(Path(__file__).resolve().with_name("lockfile-drift-check.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "hooks", "lockfile-drift-check.sh")
+)
 
 OLD, NEW = 1_700_000_000, 1_700_000_100
 

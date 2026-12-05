@@ -11,7 +11,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "guard-hooks" / "hooks"))
 import _optout  # noqa: E402
 
-HOOK = str(Path(__file__).resolve().with_name("compaction-brief.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "context-handoff", "hooks", "compaction-brief.sh")
+)
 DISABLE_VAR = "CC_GUARD_DISABLE_COMPACTION_BRIEF"
 
 HEADINGS = (

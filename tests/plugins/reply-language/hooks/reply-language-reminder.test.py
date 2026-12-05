@@ -13,7 +13,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "guard-hooks" / "hooks"))
 import _optout  # noqa: E402
 
-HOOK = str(Path(__file__).resolve().with_name("reply-language-reminder.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "reply-language", "hooks", "reply-language-reminder.sh")
+)
 DISABLE_VAR = "CC_GUARD_DISABLE_REPLY_LANGUAGE_REMINDER"
 CONFIG = tempfile.mkdtemp(prefix="reply-language-config-")
 

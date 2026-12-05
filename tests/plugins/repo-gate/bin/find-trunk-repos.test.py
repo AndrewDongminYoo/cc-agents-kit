@@ -9,7 +9,10 @@ from pathlib import Path
 SCRIPT = Path(
     os.environ.get(
         "FIND_TRUNK_REPOS_UNDER_TEST",
-        Path(__file__).resolve().with_name("find-trunk-repos"),
+        Path(__file__)
+        .resolve()
+        .parents[4]
+        .joinpath("plugins", "repo-gate", "bin", "find-trunk-repos"),
     )
 )
 

@@ -319,10 +319,10 @@ They match patterns in the tool input, so deliberate multi-step obfuscation (sym
 
 ### Tests
 
-Each hook has a regression suite next to it — plain `python3` + `bash` + `jq`, no framework.
+Each hook has a regression suite under `tests/plugins/guard-hooks/hooks/`, outside the plugin folder that installs — plain `python3` + `bash` + `jq`, no framework.
 
 ```bash
-cd plugins/guard-hooks/hooks && for t in *.test.py; do python3 "$t" || exit 1; done
+cd tests/plugins/guard-hooks/hooks && for t in *.test.py; do python3 "$t" || exit 1; done
 ```
 
 Two details worth knowing if you extend them.

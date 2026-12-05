@@ -10,7 +10,12 @@ from pathlib import Path
 
 import _optout
 
-HOOK = str(Path(__file__).resolve().with_name("shellcheck-on-edit.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "hooks", "shellcheck-on-edit.sh")
+)
 
 DIRTY = "#!/usr/bin/env bash\nUNQUOTED=/tmp/a b\necho $UNQUOTED\n"
 CLEAN = '#!/usr/bin/env bash\nset -euo pipefail\necho "hello"\n'

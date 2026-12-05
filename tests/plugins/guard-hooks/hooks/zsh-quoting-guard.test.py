@@ -7,7 +7,12 @@ from pathlib import Path
 
 import _optout
 
-HOOK = str(Path(__file__).resolve().with_name("zsh-quoting-guard.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "hooks", "zsh-quoting-guard.sh")
+)
 
 CASES = [
     # (expected_exit, label, command)

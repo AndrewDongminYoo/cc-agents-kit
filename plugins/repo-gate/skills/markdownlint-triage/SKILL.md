@@ -182,4 +182,4 @@ Report remaining findings and nonzero exit codes without describing a partial cl
 Include counts before and after, rule exceptions with their rationale, repaired paths, and checks actually run.
 Do not reuse historical counts or verification results as current evidence.
 
-The helper's regression suite is `bin/markdownlint-summary.test.py`, beside the script in this plugin.
+The helper's regression suite is `tests/plugins/repo-gate/bin/markdownlint-summary.test.py` in the source repository; an installed plugin does not include it.
