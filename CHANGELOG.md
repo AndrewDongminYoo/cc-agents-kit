@@ -13,6 +13,7 @@ Entries are grouped by release; the topmost section collects work that has not y
 ### Fixed
 
 - `repo-gate` 0.2.19: `setup-trunk` disables result caching for pinact's `upgrade` command so an unchanged workflow does not reuse a successful check after a new upstream release. The `lint` command keeps its existing cache policy.
+- `repo-gate` 0.2.21: `setup-trunk` no longer tells the agent to pass the user's GitHub token to pinact with `GITHUB_TOKEN="$(gh auth token)"`. To avoid the unauthenticated API rate limit, the user stores a token once with `pinact token set`, and the agent runs `PINACT_KEYRING_ENABLED=true pinact run --update`. The plugin directory reported the old instruction as forwarding a credential (#127).
 
 ## [0.14.1] — 2026-11-24
 
