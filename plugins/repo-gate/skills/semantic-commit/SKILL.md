@@ -176,6 +176,9 @@ git diff --cached -- <file>             # confirm exactly the intended hunks are
 
 Rules:
 
+- Before you stage part of a file, run the project's formatter in check mode on that file.
+  A formatting pre-commit hook formats the whole staged file, not only the staged hunks, so lines that were unformatted before this change reach the commit as style changes outside this group's concern.
+  If the check reports the file, commit the formatting first as its own `style` commit, or name the formatting in this group's plan.
 - Read the full diff and count the hunks **before** answering — provide exactly one answer per hunk.
   On EOF `git add -p` quits without staging further hunks, so an answer-count mismatch under-stages silently; the `git diff --cached` confirmation is mandatory, not optional.
 - If two concerns are interleaved inside a single hunk, do not use `s` (its split points are line-count driven and rarely land on the concern boundary).
