@@ -520,8 +520,11 @@ rules:
 Match on `ActionName`, which includes the owner.
 `ActionRepoOwner` for that action is `dtolnay`, not `rust-toolchain`.
 A whole-file `lint.ignore` for pinact also stops pinact from checking the pinnable actions in that file.
-A direct `pinact run --update` without a token hits the GitHub API limit of 60 requests and prints `403 API rate limit` for each action, so run it with `GITHUB_TOKEN="$(gh auth token)"` before you read its result as "up to date".
+A direct `pinact run --update` without a token hits the GitHub API limit of 60 requests and prints `403 API rate limit` for each action, so do not read that result as "up to date".
 (pinact 4.1.1 through trunk and 5.0.2 direct, 2026-11-01.)
+Do not read the user's GitHub credential and put it into the command yourself.
+Ask the user to store a token once in the OS keyring with `pinact token set` in their own terminal (pinact 3.1.0 or later), then run `PINACT_KEYRING_ENABLED=true pinact run --update`.
+pinact ignores the keyring while `GITHUB_TOKEN` is set ([GitHub access token](https://github.com/suzuki-shunsuke/pinact/blob/main/docs/github_token.md)).
 
 ### Lockfiles that trunk's `osv-scanner` does not scan
 
