@@ -47,10 +47,9 @@ The TruffleHog command uses `--no-verification --no-update` and a local filesyst
 The reader limits each source read to 1 MiB plus a sentinel byte and retains eight cached source files.
 It preserves Unicode columns, reported lines and file-level decoded findings; these limits do not bound total JSONL, result count, offsets, or process memory.
 TruffleHog also uses `--fail-on-scan-errors`.
-The exact `tests/plugins/guard-hooks/hooks/output-secret-mask.test.py` fixture is excluded only from TruffleHog because both constants were confirmed never issued.
-This is a file exclusion, not a value whitelist, so other secrets in that file would also be skipped.
-All other linters and all other TruffleHog targets remain enabled.
-Run literal and encoded detection controls outside that path, and stop each one-off daemon with `trunk daemon shutdown --monitor=false` in the same checkout.
+No file is excluded from TruffleHog.
+A suite that needs a credential-shaped value builds it at runtime from a fixed seed, as `tests/plugins/guard-hooks/hooks/output-secret-mask.test.py` does, so no line in the tree holds a complete credential.
+Stop each one-off daemon with `trunk daemon shutdown --monitor=false` in the same checkout.
 
 ## Layout contract
 
