@@ -11,7 +11,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "guard-hooks" / "hooks"))
 import _optout  # noqa: E402
 
-HOOK = str(Path(__file__).resolve().with_name("post-compact-retrieval.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "context-handoff", "hooks", "post-compact-retrieval.sh")
+)
 DISABLE_VAR = "CC_GUARD_DISABLE_POST_COMPACT_RETRIEVAL"
 TRANSCRIPT = "/tmp/claude-test/transcript.jsonl"
 

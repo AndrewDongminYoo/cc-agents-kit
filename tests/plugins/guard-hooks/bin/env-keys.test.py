@@ -11,7 +11,12 @@ import unittest
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
-TOOL = Path(__file__).resolve().with_name("env-keys")
+TOOL = (
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "bin", "env-keys")
+)
 # The parser in-process, so the differential check spawns only bash. No
 # bytecode: a __pycache__ beside the tool would land in the plugin's bin/.
 sys.dont_write_bytecode = True

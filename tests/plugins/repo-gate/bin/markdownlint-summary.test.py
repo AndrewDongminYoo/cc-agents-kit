@@ -11,7 +11,10 @@ from pathlib import Path
 SCRIPT = Path(
     os.environ.get(
         "MARKDOWNLINT_SUMMARY_UNDER_TEST",
-        Path(__file__).resolve().with_name("markdownlint-summary"),
+        Path(__file__)
+        .resolve()
+        .parents[4]
+        .joinpath("plugins", "repo-gate", "bin", "markdownlint-summary"),
     )
 )
 CLI_LOG = (

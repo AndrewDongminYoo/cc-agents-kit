@@ -7,7 +7,12 @@ from pathlib import Path
 
 import _optout
 
-HOOK = str(Path(__file__).resolve().with_name("dangerous-command-guard.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "hooks", "dangerous-command-guard.sh")
+)
 
 CASES = [
     # (expected_exit, label, command)

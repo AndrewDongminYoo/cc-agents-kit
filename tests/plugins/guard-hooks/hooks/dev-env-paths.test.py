@@ -9,7 +9,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-HOOK = Path(__file__).resolve().with_name("secrets-path-guard.sh")
+HOOK = (
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "hooks", "secrets-path-guard.sh")
+)
 
 
 class DevelopmentPathsTests(unittest.TestCase):

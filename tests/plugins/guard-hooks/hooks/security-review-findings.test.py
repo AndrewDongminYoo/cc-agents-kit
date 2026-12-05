@@ -17,7 +17,12 @@ from pathlib import Path
 
 import _optout
 
-HOOK = str(Path(__file__).resolve().with_name("security-review-findings.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "hooks", "security-review-findings.sh")
+)
 DISABLE_VAR = "CC_GUARD_DISABLE_SECURITY_FINDINGS"
 AUTO_PROMPT = "Review this change for security vulnerabilities."
 

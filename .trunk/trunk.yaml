@@ -59,7 +59,7 @@ lint:
     # Both credential-shaped constants are confirmed never-issued fixtures.
     # This exact test file is excluded only from TruffleHog; all other checks remain.
     - linters: [trufflehog]
-      paths: [plugins/guard-hooks/hooks/output-secret-mask.test.py]
+      paths: [tests/plugins/guard-hooks/hooks/output-secret-mask.test.py]
 actions:
   disabled:
     - trunk-announce

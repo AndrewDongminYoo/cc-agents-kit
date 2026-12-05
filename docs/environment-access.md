@@ -84,7 +84,7 @@ It accepts only these line shapes, and stops at the first line that is anything 
 - the same with a `'...'` or such a `"..."` left open, continued by lines without that quote (and, for `"`, without `\`, `$` or backtick), and closed on a line that ends after the quote like the one-line form.
 
 Every other shape (`$'...'`, `$(...)`, `${...}`, a backtick, a line continuation, `;`, a heredoc, a mixed `'a'b` word) ends the listing, so keys after it are not shown.
-`bin/env-keys.test.py` holds each leak that review found as a stopping case, and checks the listing against bash itself over 5,000 generated files.
+`tests/plugins/guard-hooks/bin/env-keys.test.py` holds each leak that review found as a stopping case, and checks the listing against bash itself over 5,000 generated files.
 It refuses a file whose name is not a dotenv name, a dotenv name that is a symbolic link or not a regular file (a `.env` link to a private key would otherwise pass the name check), and never repeats file content in a message.
 
 A Bash command that is exactly that one command, with plain or single-quoted path words, needs no designation and abstains in every permission mode.

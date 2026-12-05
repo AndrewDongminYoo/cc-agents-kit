@@ -13,7 +13,12 @@ from pathlib import Path
 
 import _optout
 
-HOOK = str(Path(__file__).resolve().with_name("staged-secret-guard.sh"))
+HOOK = str(
+    Path(__file__)
+    .resolve()
+    .parents[4]
+    .joinpath("plugins", "guard-hooks", "hooks", "staged-secret-guard.sh")
+)
 
 # Fake values assembled at runtime so this file carries no scannable literal.
 NPM = "//registry.npmjs.org/:_authToken=" + "0" * 36

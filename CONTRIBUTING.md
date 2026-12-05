@@ -8,11 +8,12 @@ plugins/<plugin>/
   .claude-plugin/plugin.json      # the plugin manifest
   hooks/hooks.json                # auto-discovered; commands use ${CLAUDE_PLUGIN_ROOT}
   hooks/*.sh                      # the hooks themselves
-  hooks/*.test.py                 # one regression suite per hook, beside it
-  hooks/_optout.py                # the opt-out contract every suite shares
   skills/<skill>/SKILL.md         # frontmatter name matches the directory
   bin/<tool>                      # on PATH while the plugin is enabled
-  bin/<tool>.test.py              # its regression suite, beside it
+tests/plugins/<plugin>/           # mirrors plugins/<plugin>/; not shipped
+  hooks/<hook>.test.py            # one regression suite per hook
+  hooks/_optout.py                # the opt-out contract every suite shares (guard-hooks)
+  bin/<tool>.test.py              # one regression suite per bin/ tool
 ```
 
 A plugin's `source` in `marketplace.json` must point at a directory that exists in this repository.
@@ -23,15 +24,15 @@ An entry pointing at a missing directory breaks installation for everyone, so ad
 1. Read the hook JSON from stdin and **fail open** — empty, malformed, or key-less input must exit `0` with no output. A guard that errors on unrelated tool calls gets uninstalled.
 2. Give it an opt-out: `CC_GUARD_DISABLE_<NAME>=1`, and add it to the README table. Check it _after_ stdin is drained, never before — a `Write` payload carries the whole file content, so exiting early leaves the harness writing to a closed pipe and surfaces a hook error exactly when the user asked for the hook to be off.
 3. `PreToolUse` guards exit `2` to block. `PostToolUse` hooks must never block — emit `hookSpecificOutput.additionalContext` (or `hookSpecificOutput.updatedToolOutput` to rewrite a Bash result, as `output-secret-mask` does) and exit `0`.
-4. Write the regression suite next to the script. It resolves the hook via `Path(__file__).resolve().with_name(...)` and imports `_optout` as a plain sibling module, so all three files stay in the same directory.
+4. Write the regression suite at the mirrored path under `tests/plugins/`, not in the plugin folder, which an installer and the plugin directory receive whole. It resolves the hook via `Path(__file__).resolve().parents[4].joinpath("plugins", <plugin>, "hooks", <name>)` and imports `_optout` from `tests/plugins/guard-hooks/hooks/`.
 5. Cover the opt-out with `_optout.contract(HOOK, DISABLE_VAR, BLOCKING, SAFE)` for a hook that blocks, or `_optout.drain(HOOK, DISABLE_VAR)` for one that only warns and needs its own cases. Do not re-copy the machinery — it was byte-identical in seven suites before 0.3.6 collapsed it.
 
 ## Verifying a change
 
 ```bash
 find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck
-(cd plugins/guard-hooks/hooks && for t in *.test.py; do python3 "$t" || exit 1; done)
-for t in plugins/*/bin/*.test.py; do python3 "$t" || exit 1; done
+for t in tests/plugins/*/hooks/*.test.py; do (cd "$(dirname "$t")" && python3 "$(basename "$t")") || exit 1; done
+for t in tests/plugins/*/bin/*.test.py; do python3 "$t" || exit 1; done
 ```
 
 CI also lints and parses extensionless Bash entries under `plugins/*/bin/`; local verification must include any such entry changed by the contribution.

@@ -10,7 +10,10 @@ from pathlib import Path
 SCRIPT = Path(
     os.environ.get(
         "CSPELL_DICT_REPORT_UNDER_TEST",
-        Path(__file__).resolve().with_name("cspell-dict-report"),
+        Path(__file__)
+        .resolve()
+        .parents[4]
+        .joinpath("plugins", "repo-gate", "bin", "cspell-dict-report"),
     )
 )
 

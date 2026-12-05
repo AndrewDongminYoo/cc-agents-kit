@@ -14,7 +14,10 @@ from pathlib import Path
 SCRIPT = Path(
     os.environ.get(
         "SESSION_TO_MD_UNDER_TEST",
-        Path(__file__).resolve().with_name("session-to-md"),
+        Path(__file__)
+        .resolve()
+        .parents[4]
+        .joinpath("plugins", "context-handoff", "bin", "session-to-md"),
     )
 )
 
