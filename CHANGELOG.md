@@ -5,6 +5,10 @@ Entries are grouped by release; the topmost section collects work that has not y
 
 ## [Unreleased]
 
+### Fixed
+
+- `repo-gate` 0.2.23: `setup-trunk` says which `quality-configs` tags define `gdformat` and `gdlint`. `linters/gdtoolkit/plugin.yaml` exists from `v0.13.0` through `v0.14.2`, and `v0.15.0` removed every linter definition, so the pinned commit in the example must stay at or before `v0.14.2`.
+
 ## [0.14.2] — 2026-12-05
 
 The regression suites now live in `tests/plugins/`, so an installed plugin no longer carries test fixtures, and `setup-trunk` no longer passes the GitHub token to pinact itself (#126, #127, #128).

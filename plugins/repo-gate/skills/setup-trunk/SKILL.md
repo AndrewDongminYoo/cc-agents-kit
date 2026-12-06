@@ -223,7 +223,8 @@ Choose from the following candidates only when the inspection step finds matchin
 They are proposed in [trunk-io/plugins#1178](https://github.com/trunk-io/plugins/pull/1178), which was open on 2026-11-28.
 If that PR is merged, check whether the trunk source at the pinned commit defines them before you add the second source.
 Without a source that defines them, `trunk check enable gdformat` exits 1 with `gdformat is not a defined linter`, and a hand-written `gdformat@4.5.0` in `lint.enabled` makes `trunk check` report `'gdformat' is not a supported linter` (`trunk/config-error`).
-The public `quality-configs` repository defines both in `linters/gdtoolkit/plugin.yaml` and enables neither by default.
+The public `quality-configs` repository defines both in `linters/gdtoolkit/plugin.yaml` from `v0.13.0` through `v0.14.2` and enables neither by default.
+Tag `v0.15.0` removed every linter definition, so keep the pin below at or before `v0.14.2` and do not move it to a later tag.
 Add it as a second source, pinned to a commit in the same way as the trunk source, and then run `trunk check enable gdformat@4.5.0 gdlint@4.5.0`:
 
 ```yaml
