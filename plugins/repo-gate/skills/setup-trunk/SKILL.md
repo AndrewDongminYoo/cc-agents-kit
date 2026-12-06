@@ -217,28 +217,26 @@ Choose from the following candidates only when the inspection step finds matchin
 | Dependency lockfiles supported by the scanner          | `osv-scanner` after verifying the lockfile targets it can interpret        |
 | Terraform, Kubernetes, or other IaC files              | `checkov`                                                                  |
 | A repository requirement for committed-secret scanning | `trufflehog`                                                               |
-| GDScript files                                         | `gdformat@4.5.0`, `gdlint@4.5.0` from a second plugin source (below)       |
+| GDScript files                                         | `gdformat@4.5.0`, `gdlint@4.5.0` from the `trunk-plugins` fork (below)     |
 
 `gdformat` and `gdlint` are not in trunk-io/plugins.
-They are proposed in [trunk-io/plugins#1178](https://github.com/trunk-io/plugins/pull/1178), which was open on 2026-11-28.
-If that PR is merged, check whether the trunk source at the pinned commit defines them before you add the second source.
+They are proposed in [trunk-io/plugins#1178](https://github.com/trunk-io/plugins/pull/1178), which was still open on 2026-12-06.
 Without a source that defines them, `trunk check enable gdformat` exits 1 with `gdformat is not a defined linter`, and a hand-written `gdformat@4.5.0` in `lint.enabled` makes `trunk check` report `'gdformat' is not a supported linter` (`trunk/config-error`).
-The public `quality-configs` repository defines both in `linters/gdtoolkit/plugin.yaml` from `v0.13.0` through `v0.14.2` and enables neither by default.
-Tag `v0.15.0` removed every linter definition, so keep the pin below at or before `v0.14.2` and do not move it to a later tag.
-Add it as a second source, pinned to a commit in the same way as the trunk source, and then run `trunk check enable gdformat@4.5.0 gdlint@4.5.0`:
+The fork [`AndrewDongminYoo/trunk-plugins`](https://github.com/AndrewDongminYoo/trunk-plugins) carries #1178 on top of trunk-io/plugins `main`, which already contains `v1.11.0`, and enables neither linter by default.
+In a repository with GDScript files, point the `trunk` source at a fork tag instead of trunk-io/plugins, pinned to its commit in the same way, and then run `trunk check enable gdformat@4.5.0 gdlint@4.5.0`:
 
 ```yaml
 plugins:
   sources:
     - id: trunk
-      ref: d1e3af5752059371e206fe8f242b15d7f4205555
-      uri: https://github.com/trunk-io/plugins
-    - id: quality-configs
-      ref: 2a768fded7d665743bc3d2c978f6a2b6323b3567
-      uri: https://github.com/AndrewDongminYoo/quality-configs
+      ref: b10f5216c92bb8f48e6577148c3373ebbeed6e56
+      uri: https://github.com/AndrewDongminYoo/trunk-plugins
 ```
 
-(`2a768fd…` is the commit of the annotated tag `v0.13.0`, read with `git ls-remote` on 2026-11-28. All three behaviors measured with trunk 1.29.0 on the same day.)
+Do not add the fork as a second source next to trunk-io/plugins: a definition whose name both sources define merges key by key, so conflicting keys break the configuration.
+When #1178 lands in a trunk-io/plugins release, move the `trunk` source back to that release.
+
+(`b10f521…` is the commit of the annotated tag `v1.11.0-fork.4`, read with `git ls-remote` on 2026-12-06. Enabling both linters, a `gdformat` formatting finding and a `gdlint` `function-name` finding were measured with trunk 1.29.0 on the same day; the two error messages above were measured with trunk 1.29.0 on 2026-11-28.)
 
 The stack examples below are reference fragments, not bundles to copy wholesale.
 Remove every entry unsupported by the inspected repository and preserve tools already pinned by the project.

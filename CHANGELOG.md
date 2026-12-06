@@ -5,6 +5,10 @@ Entries are grouped by release; the topmost section collects work that has not y
 
 ## [Unreleased]
 
+### Changed
+
+- `repo-gate` 0.2.24: `setup-trunk` takes `gdformat` and `gdlint` from the `AndrewDongminYoo/trunk-plugins` fork, which carries trunk-io/plugins#1178 on top of `v1.11.0`. A repository with GDScript files points its `trunk` source at the fork tag `v1.11.0-fork.4` (`b10f521…`) instead of adding `quality-configs` as a second source, and moves back to trunk-io/plugins once a release includes #1178. This replaces the 0.2.23 instruction below.
+
 ### Fixed
 
 - `repo-gate` 0.2.23: `setup-trunk` says which `quality-configs` tags define `gdformat` and `gdlint`. `linters/gdtoolkit/plugin.yaml` exists from `v0.13.0` through `v0.14.2`, and `v0.15.0` removed every linter definition, so the pinned commit in the example must stay at or before `v0.14.2`.
