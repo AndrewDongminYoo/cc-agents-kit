@@ -53,6 +53,15 @@ trunk init  # then: trunk config hide
 `trunk config hide` adds `.trunk/` to `.gitignore`, keeping the config local.
 Alternatively, `trunk init --single-player-mode` does both in one step (verified in `trunk init --help`: "initialize trunk with a gitignored config, run 'trunk config share' to undo").
 
+`trunk init --single-player-mode` does not edit `.gitignore`.
+It adds `/.trunk` to `.git/info/exclude`, so it changes no tracked file and `git status` stays clean.
+Without a TTY it installs no git hooks and leaves `core.hooksPath` unset.
+(Measured with trunk 1.29.0 on 2026-12-11. `trunk config hide` was not measured again.)
+
+**Single-player mode also gives a local gate in a repository that you do not own and that does not use trunk.**
+Teammates and CI see no change.
+To make a push fail on new findings, enable the hook as section 3 describes, and read its note about a push without a TTY.
+
 **A brand-new repository needs one commit before init.**
 Detection reads committed files, so on a repository with no commit `trunk init` prints `No committed files in repo, unable to analyze files.` and exits 1.
 Commit the initial files first.
@@ -114,12 +123,13 @@ trunk actions list
 
 Available actions commonly include:
 
-| Action                    | Purpose                                 |
-| ------------------------- | --------------------------------------- |
-| `trunk-announce`          | Notifies about trunk updates            |
-| `trunk-check-pre-push`    | Runs `trunk check` before `git push`    |
-| `trunk-fmt-pre-commit`    | Auto-formats staged files before commit |
-| `trunk-upgrade-available` | Notifies when upgrades are available    |
+| Action                        | Purpose                                    |
+| ----------------------------- | ------------------------------------------ |
+| `trunk-announce`              | Notifies about trunk updates               |
+| `trunk-check-pre-push`        | Runs `trunk check` before `git push`       |
+| `trunk-check-pre-push-always` | Runs the same check, with or without a TTY |
+| `trunk-fmt-pre-commit`        | Auto-formats staged files before commit    |
+| `trunk-upgrade-available`     | Notifies when upgrades are available       |
 
 Enable only actions that do not duplicate or conflict with the repository's existing hooks:
 
@@ -140,12 +150,50 @@ The built-in review above covers trunk's own actions only.
 **Enabling an action does not install the git hooks.**
 `trunk actions enable` only writes the action into `trunk.yaml`.
 Run `trunk git-hooks sync` to install them, then read `git config core.hooksPath`: trunk points it at its own cache and leaves `.git/hooks` holding nothing but samples.
+
+**`trunk-check-pre-push` does not run without a TTY.**
+Its definition has `interactive: true`, so a push from an agent session or a script skips the check.
+That push prints nothing from trunk and succeeds.
+`trunk-check-pre-push-always` has `interactive: optional` and runs the same command with or without a TTY.
+For a gate that must hold in both cases, enable `trunk-check-pre-push-always` in place of `trunk-check-pre-push`, and read both definitions with `trunk print-config`:
+
+```bash
+trunk actions enable trunk-check-pre-push-always
+trunk git-hooks sync
+```
+
+If `trunk-check-pre-push` is in `actions.enabled`, also run `trunk actions disable trunk-check-pre-push`.
+Measured without a TTY, with `trunk-check-pre-push` enabled: a push that added shellcheck findings reached the remote.
+Measured without a TTY, with `trunk-check-pre-push-always` enabled: a push that added four findings exited 1, and the remote did not move.
+
+**The hook does not check a worktree that has no `.trunk/` directory.**
+All worktrees of a repository share `core.hooksPath`, and the installed hook exits 0 when the working directory has no `.trunk/`.
+In single-player mode `.trunk/` is not tracked, so a new worktree does not have it.
+A push from that worktree is not checked and is not blocked.
+(trunk 1.29.0, 2026-12-11.)
 An empty `.git/hooks` is therefore not evidence that the gate is missing, and `trunk git-hooks sync` prints `Trunk is managing your git hooks` whether or not anything changed.
 
 **Prove the hook with a commit, not by running it.**
 Executing the hook script from `core.hooksPath` by hand prints nothing and formats nothing, so it cannot tell you the gate works.
 Stage a file carrying one fixable defect, commit it, and read the committed blob back.
 (trunk 1.25.0, 2026-10-25: a staged `*emphasis*` with trailing spaces was committed as `_emphasis_` with none.)
+
+**Prove a push gate with a push, in the checkout that uses it.**
+The commit proof above exercises the pre-commit hook only, so it passes when the pre-push hook is missing.
+Use a throwaway bare remote and a throwaway branch, so the real remote does not receive the test commits:
+
+```bash
+proof=$(mktemp -d)
+git init --quiet --bare "$proof"
+git remote add gate-proof "$proof"
+git switch -c gate-proof
+```
+
+1. Commit one clean file and run `git push gate-proof gate-proof </dev/null`. The push must print `Checked 1 modified file` and reach the remote. If it prints nothing from trunk, the hook did not run.
+2. Commit one file that adds a finding and push in the same way. The push must exit 1, and `git -C "$proof" rev-parse gate-proof` must still print the commit from step 1.
+3. Remove the proof with `git switch -`, `git branch -D gate-proof` and `git remote remove gate-proof`.
+
+(trunk 1.29.0, 2026-12-11: the clean push printed `No issues`, the push with four shellcheck findings exited 1, the proof remote kept its ref, and the real remote received nothing.)
 
 ### 4. Full-repo scan and baseline
 
@@ -443,6 +491,16 @@ lint:
 `SYSTEM` tells trunk to skip its sandboxed version and invoke the repo's binary.
 Do **not** use `SYSTEM` if the tool isn't installed in the project.
 
+### pinact 5 with plugins `v1.11.0`
+
+`trunk init` enables the newest pinact, which was 5.0.2 on 2026-12-11.
+The `v1.11.0` plugin runs `pinact run -format sarif`, and pinact 5 accepts only `--format`.
+Each workflow file then reports `pinact/config-error` with `unknown flag: -format`, and pinact checks nothing.
+Write `pinact@4.1.1!` in `lint.enabled` until the plugin release that you use passes `--format`.
+The `!` keeps the version: without it, `trunk upgrade check --dry-run` lists `pinact 4.1.1 → 5.0.2`, and with it the command prints `Already up to date`.
+With 4.1.1, the same files report `pinact/unpinned-action` for each floating ref.
+(trunk 1.29.0, plugins v1.11.0, 2026-12-11.)
+
 ### Changing a linter's commands: override its definition
 
 To turn on a command that a plugin ships disabled, or to change one field of a command, override the linter's definition by name under `lint.definitions`.
@@ -666,6 +724,8 @@ When `trunk check` reports a dependency vulnerability (e.g., from `osv-scanner`)
 | Exempting a pinact floating ref with `lint.ignore`            | Use a `rules` entry in `.github/pinact.yml`                          |
 | Prettier plugin "Cannot find package" under a subdirectory    | Add the plugin to the prettier tool's `extra_packages`               |
 | Leaving the plugin source on a tag such as `ref: v1.11.0`     | Pin `ref` to the tag's commit SHA, and pin it again after upgrades   |
+| Gating pushes that have no TTY with `trunk-check-pre-push`    | Enable `trunk-check-pre-push-always`                                 |
+| `pinact/config-error` on every workflow file                  | Write `pinact@4.1.1!` while the plugin source is `v1.11.0`           |
 
 ## Linter configuration references
 
