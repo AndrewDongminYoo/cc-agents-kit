@@ -51,7 +51,7 @@ trunk init  # then: trunk config hide
 ```
 
 `trunk config hide` adds `.trunk/` to `.gitignore`, keeping the config local.
-Alternatively, `trunk init --single-player-mode` does both in one step (verified in `trunk init --help`: "initialize trunk with a gitignored config, run 'trunk config share' to undo").
+Alternatively, `trunk init --single-player-mode` also keeps the config local in one step (verified in `trunk init --help`: "initialize trunk with a gitignored config, run 'trunk config share' to undo").
 
 `trunk init --single-player-mode` does not edit `.gitignore`.
 It adds `/.trunk` to `.git/info/exclude`, so it changes no tracked file and `git status` stays clean.
@@ -150,6 +150,7 @@ The built-in review above covers trunk's own actions only.
 **Enabling an action does not install the git hooks.**
 `trunk actions enable` only writes the action into `trunk.yaml`.
 Run `trunk git-hooks sync` to install them, then read `git config core.hooksPath`: trunk points it at its own cache and leaves `.git/hooks` holding nothing but samples.
+An empty `.git/hooks` is therefore not evidence that the gate is missing, and `trunk git-hooks sync` prints `Trunk is managing your git hooks` whether or not anything changed.
 
 **`trunk-check-pre-push` does not run without a TTY.**
 Its definition has `interactive: true`, so a push from an agent session or a script skips the check.
@@ -171,7 +172,6 @@ All worktrees of a repository share `core.hooksPath`, and the installed hook exi
 In single-player mode `.trunk/` is not tracked, so a new worktree does not have it.
 A push from that worktree is not checked and is not blocked.
 (trunk 1.29.0, 2026-12-11.)
-An empty `.git/hooks` is therefore not evidence that the gate is missing, and `trunk git-hooks sync` prints `Trunk is managing your git hooks` whether or not anything changed.
 
 **Prove the hook with a commit, not by running it.**
 Executing the hook script from `core.hooksPath` by hand prints nothing and formats nothing, so it cannot tell you the gate works.
@@ -277,14 +277,14 @@ In a repository with GDScript files, point the `trunk` source at a fork tag inst
 plugins:
   sources:
     - id: trunk
-      ref: b10f5216c92bb8f48e6577148c3373ebbeed6e56
+      ref: cc8d2407d40082eb139cd63d936aebe8827235ce
       uri: https://github.com/AndrewDongminYoo/trunk-plugins
 ```
 
 Do not add the fork as a second source next to trunk-io/plugins: a definition whose name both sources define merges key by key, so conflicting keys break the configuration.
 When #1178 lands in a trunk-io/plugins release, move the `trunk` source back to that release.
 
-(`b10f521…` is the commit of the annotated tag `v1.11.0-fork.4`, read with `git ls-remote` on 2026-12-06. Enabling both linters, a `gdformat` formatting finding and a `gdlint` `function-name` finding were measured with trunk 1.29.0 on the same day; the two error messages above were measured with trunk 1.29.0 on 2026-11-28.)
+(`cc8d240…` is the commit of the annotated tag `v1.11.0-fork.5`, read with `git ls-remote` on 2026-12-12. Enabling both linters, a `gdformat` formatting finding and a `gdlint` `function-name` finding were measured with trunk 1.29.0 on 2026-12-06, at tag `v1.11.0-fork.4`; the two error messages above were measured with trunk 1.29.0 on 2026-11-28.)
 
 The stack examples below are reference fragments, not bundles to copy wholesale.
 Remove every entry unsupported by the inspected repository and preserve tools already pinned by the project.

@@ -7,6 +7,7 @@ Entries are grouped by release; the topmost section collects work that has not y
 
 ### Changed
 
+- `repo-gate` 0.2.26: `setup-trunk` no longer says that single-player mode writes `.gitignore`: `trunk init --single-player-mode` keeps the config local through `.git/info/exclude`. The `core.hooksPath` conclusion sits with its paragraph again. The GDScript section names fork tag `v1.11.0-fork.5`.
 - `repo-gate` 0.2.25: `setup-trunk` covers single-player mode as a local gate in a repository that does not use trunk. `trunk init --single-player-mode` records the ignore entry in `.git/info/exclude`, not in `.gitignore`. A push without a TTY skips `trunk-check-pre-push`, so the skill names `trunk-check-pre-push-always` for a gate that must also hold in an agent session, and it says that a worktree without `.trunk/` is not checked. It shows how to prove the push gate with a throwaway remote and a throwaway branch. The skill also pins `pinact@4.1.1!` for plugins `v1.11.0`, because pinact 5 rejects the `-format` flag that the plugin passes.
 - `repo-gate` 0.2.24: `setup-trunk` takes `gdformat` and `gdlint` from the `AndrewDongminYoo/trunk-plugins` fork, which carries trunk-io/plugins#1178 on top of `v1.11.0`. A repository with GDScript files points its `trunk` source at the fork tag `v1.11.0-fork.4` (`b10f521…`) instead of adding `quality-configs` as a second source, and moves back to trunk-io/plugins once a release includes #1178. This replaces the 0.2.23 instruction below.
 
