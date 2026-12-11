@@ -226,8 +226,11 @@ FINDINGS=""
 while IFS= read -r file; do
   [[ -n "$file" ]] || continue
   # The first user entry decides whether this is an automatic review; a later
-  # session that merely quotes the prompt must not count.
-  grep -m1 -E '"type": ?"user"' "$file" 2>/dev/null | grep -qF "$AUTO_PROMPT" || continue
+  # session that merely quotes the prompt must not count. A shell match, not
+  # a pipe into grep -q: when grep -q exits at its match, the grep behind it
+  # can take SIGPIPE, and pipefail would turn that TRUE match into a skip.
+  first_user=$(grep -m1 -E '"type": ?"user"' "$file" 2>/dev/null || true)
+  [[ "$first_user" == *"$AUTO_PROMPT"* ]] || continue
   stamp=$(grep -m1 -oE '"timestamp": ?"[0-9-]*' "$file" 2>/dev/null | head -1 | sed -E 's/.*"([0-9-]*)$/\1/' || true)
   rows=$(grep -F StructuredOutput "$file" 2>/dev/null | jq -r --arg d "${stamp:-?}" '
     select(.type == "assistant")
