@@ -2868,7 +2868,10 @@ for entry in "${PATTERNS[@]}"; do
   label="${entry%%|*}"
   regex="${entry#*|}"
   # -e is required: a pattern starting with `-` is otherwise read as an option.
-  match=$(printf '%s\n' "$ADDED" | grep -Eom1 -e "$regex" || true)
+  # sed, not grep -m1 or head: either would exit at the first match, and a
+  # printf still writing a large diff would take SIGPIPE under pipefail. sed
+  # reads to the end and keeps the first match only.
+  match=$(printf '%s\n' "$ADDED" | grep -Eo -e "$regex" | sed -n '1p' || true)
   [[ -n "$match" ]] || continue
   # Show enough to identify the line, never the whole value.
   HITS="${HITS}  - ${label}: ${match:0:12}…"$'\n'

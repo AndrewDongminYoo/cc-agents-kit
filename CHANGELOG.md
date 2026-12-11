@@ -12,6 +12,7 @@ Entries are grouped by release; the topmost section collects work that has not y
 
 ### Fixed
 
+- `guard-hooks` 0.6.5: `security-review-findings` and `staged-secret-guard` no longer pipe into `grep -q` or `grep -m1` under `pipefail`. shellcheck 0.12.0 reports that shape as `SC2337`, and the macOS CI job failed on it once the runner installed 0.12.0. `security-review-findings` reads the first user entry into a variable and matches it in the shell, and `staged-secret-guard` takes the first match with `sed -n '1p'`, which reads its input to the end. No behavior change was observed: both suites pass unchanged, and an 8 MB first entry did not reproduce the race on macOS.
 - `repo-gate` 0.2.23: `setup-trunk` says which `quality-configs` tags define `gdformat` and `gdlint`. `linters/gdtoolkit/plugin.yaml` exists from `v0.13.0` through `v0.14.2`, and `v0.15.0` removed every linter definition, so the pinned commit in the example must stay at or before `v0.14.2`.
 
 ## [0.14.2] — 2026-12-05
