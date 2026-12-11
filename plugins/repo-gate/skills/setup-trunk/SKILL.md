@@ -155,7 +155,14 @@ Run `trunk git-hooks sync` to install them, then read `git config core.hooksPath
 Its definition has `interactive: true`, so a push from an agent session or a script skips the check.
 That push prints nothing from trunk and succeeds.
 `trunk-check-pre-push-always` has `interactive: optional` and runs the same command with or without a TTY.
-For a gate that must hold in both cases, enable `trunk-check-pre-push-always` in place of `trunk-check-pre-push`, and read both definitions with `trunk print-config`.
+For a gate that must hold in both cases, enable `trunk-check-pre-push-always` in place of `trunk-check-pre-push`, and read both definitions with `trunk print-config`:
+
+```bash
+trunk actions enable trunk-check-pre-push-always
+trunk git-hooks sync
+```
+
+If `trunk-check-pre-push` is in `actions.enabled`, also run `trunk actions disable trunk-check-pre-push`.
 Measured without a TTY, with `trunk-check-pre-push` enabled: a push that added shellcheck findings reached the remote.
 Measured without a TTY, with `trunk-check-pre-push-always` enabled: a push that added four findings exited 1, and the remote did not move.
 
@@ -170,6 +177,23 @@ An empty `.git/hooks` is therefore not evidence that the gate is missing, and `t
 Executing the hook script from `core.hooksPath` by hand prints nothing and formats nothing, so it cannot tell you the gate works.
 Stage a file carrying one fixable defect, commit it, and read the committed blob back.
 (trunk 1.25.0, 2026-10-25: a staged `*emphasis*` with trailing spaces was committed as `_emphasis_` with none.)
+
+**Prove a push gate with a push, in the checkout that uses it.**
+The commit proof above exercises the pre-commit hook only, so it passes when the pre-push hook is missing.
+Use a throwaway bare remote and a throwaway branch, so the real remote does not receive the test commits:
+
+```bash
+proof=$(mktemp -d)
+git init --quiet --bare "$proof"
+git remote add gate-proof "$proof"
+git switch -c gate-proof
+```
+
+1. Commit one clean file and run `git push gate-proof gate-proof </dev/null`. The push must print `Checked 1 modified file` and reach the remote. If it prints nothing from trunk, the hook did not run.
+2. Commit one file that adds a finding and push in the same way. The push must exit 1, and `git -C "$proof" rev-parse gate-proof` must still print the commit from step 1.
+3. Remove the proof with `git switch -`, `git branch -D gate-proof` and `git remote remove gate-proof`.
+
+(trunk 1.29.0, 2026-12-11: the clean push printed `No issues`, the push with four shellcheck findings exited 1, the proof remote kept its ref, and the real remote received nothing.)
 
 ### 4. Full-repo scan and baseline
 
