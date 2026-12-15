@@ -13,6 +13,7 @@ Entries are grouped by release; the topmost section collects work that has not y
 
 ### Fixed
 
+- `repo-gate` 0.2.27: `setup-trunk` no longer tells you to write `severity=info` in the generated `.shellcheckrc`. `severity` is not an rc directive: shellcheck 0.11.0 ignores it, and 0.12.0 reports `SC1107` on every checked script. Deleting `enable=all` is what brings the measured script to 0 findings. This replaces the 0.2.8 instruction below.
 - `guard-hooks` 0.6.5: `security-review-findings` and `staged-secret-guard` no longer pipe into `grep -q` or `grep -m1` under `pipefail`. shellcheck 0.12.0 reports that shape as `SC2337`, and the macOS CI job failed on it once the runner installed 0.12.0. `security-review-findings` reads the first user entry into a variable and matches it in the shell, and `staged-secret-guard` takes the first match with `sed -n '1p'`, which reads its input to the end. No behavior change was observed: both suites pass unchanged, and an 8 MB first entry did not reproduce the race on macOS.
 - `repo-gate` 0.2.23: `setup-trunk` says which `quality-configs` tags define `gdformat` and `gdlint`. `linters/gdtoolkit/plugin.yaml` exists from `v0.13.0` through `v0.14.2`, and `v0.15.0` removed every linter definition, so the pinned commit in the example must stay at or before `v0.14.2`.
 

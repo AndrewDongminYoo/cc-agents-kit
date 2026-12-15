@@ -418,13 +418,18 @@ Prettier aligns them, so run `trunk fmt` on the file before you treat `MD060` as
 
 `trunk check enable shellcheck` writes a `.trunk/configs/.shellcheckrc` that sets `enable=all`, which turns on shellcheck's optional style checks.
 On one 163-line bash script that produced 100 findings, every one of them `low` (`SC2250` on brace style, `SC2292` on `[[ ]]`), which hides real defects and teaches the reader to skip the gate.
-Use `severity=info` alone, and the same script reports nothing.
+Delete the `enable=all` line, and the same script reports nothing.
+
+Do not write `severity=` in `.shellcheckrc`.
+It is a command-line option, not an rc directive.
+shellcheck 0.11.0 ignores it without a message, and 0.12.0 reports `SC1107` (`This directive is unknown`) on line 1 of every checked script.
+Measured with both versions: an rc file with `severity=error` still reported an info-level `SC2086`, and `--severity=error` on the command line hid it.
 
 Do not reach for a repository-wide `disable=SC1087` to get there.
-`SC1087` is an `error`, so no `severity` setting filters it, and it reports a real defect rather than a style preference: `"$arr[@]"` expands to the first element followed by a literal `[@]`.
-Measured on the same 163-line script, `severity=info` without that disable reports 0 and exits 0, while `enable=all` reports 100 and exits 1.
+`SC1087` is an `error`, so no severity filter hides it, and it reports a real defect rather than a style preference: `"$arr[@]"` expands to the first element followed by a literal `[@]`.
+Measured on the same 163-line script, the rc file without `enable=all` and without that disable reports 0 and exits 0, while `enable=all` reports 100 and exits 1.
 Suppress `SC1087` at the one line that needs it, after confirming the brackets are meant literally.
-(Measured with shellcheck 0.11.0 on 2026-10-25.)
+(Counts measured with shellcheck 0.11.0 on 2026-10-25; the `severity=` behavior measured with 0.11.0 and 0.12.0 on 2026-12-15.)
 
 Neither shellcheck nor shfmt parses zsh.
 A `#!/bin/zsh` script reports `shellcheck/SC1071` at `high`, and `shfmt` would rewrite it as bash.
