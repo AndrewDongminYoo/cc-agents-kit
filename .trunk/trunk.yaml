@@ -2,7 +2,7 @@
 # To learn more about the format of this file, see https://docs.trunk.io/reference/trunk-yaml
 version: 0.1
 cli:
-  version: 1.29.0
+  version: 1.31.0
   options:
     - commands: [ALL]
       args: --monitor=false
@@ -16,7 +16,7 @@ plugins:
 runtimes:
   enabled:
     - go@1.21.0
-    - node@22.16.0
+    - node@22.18.0
     - python@3.14.4
 # This is the section where you manage your linters. (https://docs.trunk.io/check/configuration)
 # cspell:words sarif, shfmt, taplo
@@ -43,17 +43,17 @@ lint:
     - taplo
   enabled:
     - actionlint@1.7.12
-    - black@26.10.1
-    - checkov@3.4.14
+    - black@26.12.0
+    - checkov@3.4.15
     - git-diff-check
     - isort@9.0.2
     - markdownlint@0.50.1
     - pinact@5.0.2
-    - prettier@3.10.1
-    - ruff@0.17.6
-    - shellcheck@0.11.0
+    - prettier@3.10.3
+    - ruff@0.17.8
+    - shellcheck@0.12.0
     - trivy@0.77.0
-    - trufflehog@3.100.1
+    - trufflehog@3.100.2
     - yamllint@1.38.0
 actions:
   disabled:
