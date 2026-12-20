@@ -10,7 +10,7 @@ cli:
 plugins:
   sources:
     - id: trunk
-      ref: v1.11.0-fork.6
+      ref: v1.12.0-fork.1
       uri: https://github.com/AndrewDongminYoo/trunk-plugins
 # Many linters and tools depend on runtimes - configure them here. (https://docs.trunk.io/runtimes)
 runtimes:
@@ -42,7 +42,7 @@ lint:
     - shfmt
     - taplo
   enabled:
-    - actionlint@1.7.12
+    - actionlint@1.17.0
     - black@26.12.0
     - checkov@3.4.15
     - git-diff-check
