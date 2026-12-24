@@ -98,7 +98,7 @@ done
 Stale plugin cache versions (channel 8) — `plugins/cache/<marketplace>/<plugin>/<version>/` keeps every version ever synced, while `installed_plugins.json` names the one in use.
 Marketplaces that version by git SHA mint a fresh directory on every upstream commit, so this grows without bound:
 
-Key the lookup on the full `plugin@marketplace` id, never on the plugin name alone — the same plugin name ships from more than one marketplace (`commit-commands` and `frontend-design` each exist twice here), and a name-only match reports the surviving twin's version as current for the uninstalled one:
+Key the lookup on the full `plugin@marketplace` id, never on the plugin name alone — the same plugin name can ship from more than one marketplace, and a name-only match reports the surviving twin's version as current for the uninstalled one:
 
 ```bash
 ACTIVE_CONFIG_ROOT="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
@@ -160,10 +160,8 @@ jq '.permissions.allow -= ["Bash(git push)"]' "$ACTIVE_CONFIG_ROOT/settings.loca
 
 ## Related Skills
 
-- `fewer-permission-prompts` — the additive counterpart for the permissions channel: it grants, config-gc prunes.
-- `audit-knowledge-drift` — audits doc/memory _accuracy_; config-gc audits _existence_. Run it on what survives GC.
 - `context-budget` — audits the _context cost_ of what remains loaded; config-gc decides what exists at all.
 
 ## Provenance
 
-Vendored from [affaan-m/ecc](https://github.com/affaan-m/ecc) (MIT) on 2026-07-17; maintained locally since — Related Skills rewritten to point at this setup's counterparts.
+Vendored from [affaan-m/ecc](https://github.com/affaan-m/ecc) (MIT) on 2026-07-17; maintained locally since — Related Skills trimmed to the sibling skill shipped in this plugin.
